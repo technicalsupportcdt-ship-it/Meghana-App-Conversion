@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b49">
+<title>Diabetes Management Portal – App Conversion Guide</title>
+<style>
+:root{--navy:#142b49;--blue:#2867a5;--teal:#168b83;--ink:#203047;--muted:#66768b;--line:#e1e8f0;--bg:#f3f6fa;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,sans-serif;padding:24px 14px}
+main{max-width:900px;margin:auto}
+header{background:linear-gradient(120deg,var(--navy),#205b83);color:white;padding:30px;border-radius:16px}
+header h1{font-size:27px;line-height:1.25;margin:0 0 8px}
+header p{margin:0;color:#e1edf7}
+section{background:white;border:1px solid var(--line);border-radius:13px;padding:21px;margin:15px 0}
+.notice{background:#fff8e9;border-color:#f0dfb8;color:#72521d}
+h2{font-size:20px;color:var(--navy);margin:0 0 10px}
+h3{font-size:16px;color:var(--blue);margin:0 0 7px}
+p{margin:7px 0 12px}
+.steps{display:grid;gap:13px}
+.step{display:grid;grid-template-columns:32px 1fr;gap:12px}
+.num{width:30px;height:30px;border-radius:50%;background:#e8f1fa;color:var(--blue);display:grid;place-items:center;font-weight:bold}
+pre{white-space:pre;overflow-x:auto;background:#f1f4f8;padding:14px;border-radius:8px;font:13px/1.55 Consolas,monospace}
+code{background:#f1f4f8;padding:2px 5px;border-radius:5px;font-family:Consolas,monospace}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:15px}
+.tag{font-size:11px;text-transform:uppercase;color:var(--teal);font-weight:bold}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:14px}
+@media(max-width:620px){body{padding:12px 9px}header{padding:22px}header h1{font-size:23px}section{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="tag" style="color:#a9e8df">HTML · CSS · JavaScript · Mobile app</div>
+ <h1>Diabetes Management Portal – App Conversion Guide</h1>
+ <p>A practical guide to organising a web project and preparing it for use as an installable mobile web app.</p>
+</header>
+
+<section class="notice">
+<strong>Project note:</strong> The portal is a demonstration template. It is not connected to live patient records, appointment bookings or clinical systems. Do not enter identifiable patient information.
+</section>
+
+<section>
+<h2>1. Organise the project files</h2>
+<p>Keep the main parts of the application in separate files:</p>
+<pre>diabetes-app/
+├── index.html
+├── style.css
+├── script.js
+├── app.js
+├── manifest.webmanifest
+├── service-worker.js
+└── icon.svg</pre>
+<div class="grid">
+ <div class="card"><h3>index.html</h3><p>Contains the page structure, content and controls.</p></div>
+ <div class="card"><h3>style.css</h3><p>Controls colours, spacing, layout and mobile screen sizes.</p></div>
+ <div class="card"><h3>script.js</h3><p>Contains interactive features such as tabs, calculations and controls.</p></div>
+ <div class="card"><h3>app.js</h3><p>Registers the service worker for app-shell caching.</p></div>
+</div>
+</section>
+
+<section>
+<h2>2. Connect the CSS and JavaScript</h2>
+<p>Add the CSS link inside the HTML <code>&lt;head&gt;</code>:</p>
+<pre>&lt;link rel="stylesheet" href="style.css"&gt;</pre>
+<p>Link the JavaScript files near the end of the HTML:</p>
+<pre>&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;</pre>
+<p>Keep the relevant JavaScript functions connected to the elements they control.</p>
+</section>
+
+<section>
+<h2>3. Make the layout mobile-friendly</h2>
+<p>Use responsive CSS so columns and controls fit smaller screens:</p>
+<pre>@media (max-width: 600px) {
+  .shell { padding: 12px; }
+  .grid2, .grid3, .slot-grid {
+    grid-template-columns: 1fr;
+  }
+  .tab-panel { padding: 16px; }
+}</pre>
+<p>Test navigation, forms, tables and buttons on both phone and desktop screen sizes.</p>
+</section>
+
+<section>
+<h2>4. Add app installation settings</h2>
+<p>Create <code>manifest.webmanifest</code> to define the app name, icon, colours and display mode:</p>
+<pre>{
+  "name": "Diabetes Management Assessment Portal",
+  "short_name": "Diabetes Portal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#142b49"
+}</pre>
+<p>Add an app icon file, such as <code>icon.svg</code>, and reference the manifest in the HTML head:</p>
+<pre>&lt;link rel="manifest" href="manifest.webmanifest"&gt;</pre>
+</section>
+
+<section>
+<h2>5. Add offline app-shell support</h2>
+<p>A service worker can cache the main app files so the interface can reopen when offline after the first successful load.</p>
+<p>Register the service worker from JavaScript:</p>
+<pre>if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}</pre>
+<p>Service workers generally require HTTPS or a local development server. Offline caching does not provide a database or live data synchronisation.</p>
+</section>
+
+<section>
+<h2>6. Run the web app</h2>
+<div class="steps">
+ <div class="step"><div class="num">1</div><div><strong>Place all project files in one folder.</strong><br>Keep the file names and paths consistent.</div></div>
+ <div class="step"><div class="num">2</div><div><strong>Start a local web server.</strong><br>For example, run this command from the project folder:</div></div>
+</div>
+<pre>python -m http.server 8000</pre>
+<div class="steps">
+ <div class="step"><div class="num">3</div><div><strong>Open the app.</strong><br>Visit <code>http://localhost:8000</code> in a browser.</div></div>
+ <div class="step"><div class="num">4</div><div><strong>Test the features.</strong><br>Check the navigation, calculator, forms and responsive layout.</div></div>
+</div>
+</section>
+
+<section>
+<h2>7. Install on a phone</h2>
+<div class="steps">
+ <div class="step"><div class="num">1</div><div>Publish the project on a website that uses HTTPS.</div></div>
+ <div class="step"><div class="num">2</div><div>Open the website in a supported mobile browser.</div></div>
+ <div class="step"><div class="num">3</div><div>Select <strong>Install app</strong> or <strong>Add to Home Screen</strong>, depending on the browser and device.</div></div>
+</div>
+</section>
+
+<section>
+<h2>8. Create native mobile packages (optional)</h2>
+<div class="grid">
+ <div class="card"><div class="tag">Android</div><h3>APK / AAB</h3><p>A tool such as Capacitor can package the web app. Android Studio and the Android SDK are used to build and sign the Android version.</p></div>
+ <div class="card"><div class="tag">iPhone</div><h3>IPA</h3><p>A tool such as Capacitor can prepare the iOS project. A Mac, Xcode and the required Apple signing setup are needed to build and distribute it.</p></div>
+</div>
+<p>An installable web app (PWA) is different from a compiled APK or IPA. Native packages require additional platform build and signing steps.</p>
+</section>
+
+<section>
+<h2>9. Healthcare security requirements</h2>
+<p>Before any real healthcare deployment, appropriate authentication, access permissions, secure backend services, audit logs, privacy safeguards, data protection and clinical governance must be in place. Sample calculations and booking controls must not be treated as live clinical or appointment services.</p>
+</section>
+
+<footer>Diabetes Management Portal · App Conversion Guide</footer>
+</main>
+</body>
+</html>
